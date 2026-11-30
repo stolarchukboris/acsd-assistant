@@ -14,7 +14,7 @@ export async function databaseCleanup() {
 }
 
 export async function managePendingLogs() {
-	const pendingLogs = await bot.knex<PendingShiftlog>('pending_shift_logs').select('*');
+	const pendingLogs = await bot.knex<PendingShiftlog>('pending_shiftlogs').select('*');
 
 	if (pendingLogs.length === 0) return;
 
@@ -67,7 +67,7 @@ export async function managePendingLogs() {
 					proof: `Job ID: ${latestLog?.job_id}`
 				});
 
-			await trx<PendingShiftlog>('pending_shift_logs')
+			await trx<PendingShiftlog>('pending_shiftlogs')
 				.del()
 				.whereIn('wh_message_id', userLogs.map(log => log.wh_message_id));
 		});

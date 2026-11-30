@@ -63,14 +63,14 @@ export async function execute(oldMessage: Message, newMessage: Message) {
 					.del()
 					.where('roblox_id', activeShiftEntry.roblox_id);
 
-				await trx<PendingShiftlog>('pending_shift_logs')
+				await trx<PendingShiftlog>('pending_shiftlogs')
 					.insert({
 						job_id: activeShiftEntry.job_id,
 						roblox_id: activeShiftEntry.roblox_id,
 						wh_message_id: activeShiftEntry.wh_message_id,
 						fw_message_id: activeShiftEntry.fw_message_id,
-						started_at: new Date(started),
-						ended_at: new Date(ended),
+						started_at: new Date(started * 1000),
+						ended_at: new Date(ended * 1000),
 						len_minutes: lengthMins
 					});
 			});
