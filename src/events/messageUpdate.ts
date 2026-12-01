@@ -37,11 +37,11 @@ export async function execute(oldMessage: Message, newMessage: Message) {
 				const lengthMins = Math.trunc((ended.getTime() - started.getTime()) / 60_000);
 
 				await bot.knex.transaction(async trx => {
-					await trx<ActiveShift>('activeShifts')
+					await trx<ActiveShift>('active_shifts')
 						.del()
 						.where('roblox_id', shift.roblox_id);
 
-					await trx<PendingShiftlog>('pendingShiftLogs')
+					await trx<PendingShiftlog>('pending_shiftlogs')
 						.insert({
 							job_id: shift.job_id,
 							roblox_id: shift.roblox_id,
