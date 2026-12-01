@@ -24,10 +24,7 @@ export interface ContainerPayload {
 
 export function createContainerPayload(bot: Bot, options: ContainerOptions) {
 	function resolveUrl(url: string) {
-		if (url.trim().startsWith('http')) {
-			console.log(url);
-			return url;
-		}
+		if (url.trim().startsWith('http')) return url;
 
 		files.push(new AttachmentBuilder(join(process.cwd(), url)));
 

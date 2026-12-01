@@ -23,6 +23,7 @@ declare module "bun" {
 		MAX_LOG_FILE_SIZE_MEGABYTES: string?;
 
 		DEV_SHIFT_LOGS_CH_ID: string?;
+		DEV_ERROR_LOGS_CH_ID: string?;
 		DEV_WEBHOOK_ID: string?;
 		DEV_GUILD_ID: string?;
 		DEV_TEST_PLACE_ID: string?;

@@ -96,35 +96,24 @@ class Bot extends Discord.Client {
 		} else return target instanceof Discord.Message ? await target.reply(payload) as any : await target.send(payload);
 	}
 
-	get embed() {
-		return new Discord.EmbedBuilder()
-			.setTimestamp()
-			.setFooter({ text: `${this.name}${this.commit ? ` • ${this.commit.substring(0, 7)}` : ''}` });
-	}
+	public async reportError(error: unknown) {
+		try {
+			this.logger.error(error);
 
-	get embeds() {
-		const bot = this;
+			if (!this.isReady()) return;
 
-		return {
-			get accessDenied() {
-				return bot.embed.setColor('Red').setTitle('Access denied.').setThumbnail(bot.logos.cross);
-			},
-			get error() {
-				return bot.embed.setColor('Red').setTitle('Error.').setThumbnail(bot.logos.warning);
-			},
-			get warning() {
-				return bot.embed.setColor('Yellow').setTitle('Warning.').setThumbnail(bot.logos.warning);
-			},
-			get success() {
-				return bot.embed.setColor('Green').setTitle('Success.').setThumbnail(bot.logos.checkmark);
-			},
-			get cancel() {
-				return bot.embed.setTitle('Cancelled.').setThumbnail(bot.logos.trashbin);
-			},
-			get notFound() {
-				return bot.embed.setColor('Grey').setTitle('Not found.').setThumbnail(bot.logos.placeholder);
-			}
-		} as const;
+			const id = Bun.env.DEV_ERROR_LOGS_CH_ID;
+
+			if (!id) return this.logger.warn('DEV_ERROR_LOGS_CH_ID not configured.');
+
+			const channel = this.channels.cache.get(id);
+
+			if (!channel?.isTextBased()) return this.logger.error('Specified channel not found in cache.');
+
+			await this.sendContainer(channel as Discord.TextChannel, 'error', `\`\`\`${error}\`\`\``)
+		} catch (e) {
+			this.logger.error(`An error has occured while trying to report an error.\n${e}`)
+		}
 	}
 
 	public getSetting<K extends keyof SettingTypeMap>(name: string, type: K): SettingTypeMap[K];
@@ -165,7 +154,7 @@ class Bot extends Discord.Client {
 
 			return imageUri;
 		} catch (error) {
-			this.logger.error(error);
+			await this.reportError(`An error has occured while trying to get a Roblox profile picture.\n${error}`);
 
 			return this.logos.placeholder;
 		}
@@ -203,7 +192,7 @@ class Bot extends Discord.Client {
 
 			this.logger.log(`Successfully updated the Roblox cookie for account ${poolIndex}.`);
 		} catch (error) {
-			this.logger.error(`An error has occured while updating the Roblox cookie for account ${poolIndex}.\n${error}`);
+			await this.reportError(`An error has occured while updating the Roblox cookie for account ${poolIndex}.\n${error}`);
 		}
 	}
 
@@ -259,7 +248,7 @@ class Bot extends Discord.Client {
 
 				this.logger.log(`Successfully reloaded ${data.length} application (/) commands.`);
 			} catch (error) {
-				this.logger.error(error);
+				await this.reportError(`An error has occured while trying to deploy commands.\n${error}`);
 
 				process.exit(1);
 			}
@@ -368,7 +357,7 @@ class Bot extends Discord.Client {
 			await this.initRoblox();
 			await this.login(Bun.env.TOKEN);
 		} catch (error) {
-			this.logger.error(`Bot startup failure.\n${error}`);
+			await this.reportError(`An error has occured while starting the bot.\n${error}`);
 
 			process.exit(1);
 		}

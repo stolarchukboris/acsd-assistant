@@ -52,7 +52,7 @@ export async function managePendingLogs() {
 
 				await message.react(emoji);
 			} catch (error) {
-				bot.logger.warn(`Failed to fetch or react to message ${log.wh_message_id}.\n${error}`);
+				await bot.reportError(`An error has occured while trying to fetch or react to a message.\n${error}`);
 			}
 		}
 

@@ -91,7 +91,7 @@ export async function execute(message: Message) {
 
 		await message.react('🟦');
 	} catch (error) {
-		bot.logger.error(error);
+		await bot.reportError(`An error has occured while processing an incoming message.\n${error}`);
 
 		if (error instanceof Error && error.message.toLowerCase().includes('setting')) return;
 

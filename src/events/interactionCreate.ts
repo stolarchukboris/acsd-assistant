@@ -68,15 +68,15 @@ export async function execute(interaction: Interaction<'cached'>) {
 		try {
 			await command.execute(interaction, ...args);
 		} catch (error) {
-			bot.logger.error(error);
+			await bot.reportError(`An error has occured while executing a command interaction.\n${error}`);
 
-			await bot.sendContainer(interaction, 'error', 'An error has occured while executing this command')
+			await bot.sendContainer(interaction, 'error', 'An error has occured while executing this command.')
 		}
 	} else if (interaction.isAutocomplete()) {
 		try {
 			await command.autocomplete!(interaction);
 		} catch (error) {
-			bot.logger.error(error);
+			await bot.reportError(`An error has occured while executing an autocomplete interaction.\n${error}`);
 		}
 	}
 }

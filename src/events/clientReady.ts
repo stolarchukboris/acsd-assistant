@@ -20,7 +20,7 @@ export async function execute(client: Client<true>) {
 					trainingReminder()
 				]);
 			} catch (error) {
-				bot.logger.error(error);
+				await bot.reportError(`A background worker error has occured.\n${error}`);
 			} finally {
 				await Bun.sleep(2000);
 			}
@@ -33,7 +33,7 @@ export async function execute(client: Client<true>) {
 				await manageGameServerCache();
 				await manageOnDutyChats();
 			} catch (error) {
-				bot.logger.error(error);
+				await bot.reportError(`An error has occured while managing game chats.\n${error}`);
 			} finally {
 				await Bun.sleep(30_000);
 			}
