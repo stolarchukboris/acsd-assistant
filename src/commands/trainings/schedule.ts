@@ -15,7 +15,6 @@ export const data = new SlashCommandSubcommandBuilder()
 	.addIntegerOption(o => o
 		.setName('time')
 		.setDescription('The UNIX timestamp of the training start.')
-		.setMinValue(unixNow())
 		.setRequired(true)
 	)
 	.addIntegerOption(o => o
@@ -44,7 +43,7 @@ export const training = true;
 export async function execute(interaction: ChatInputCommandInteraction<'cached'>, cmdUser: Personnel, channel: TextChannel, role: string) {
 	const time = interaction.options.getInteger('time', true);
 
-	if (new Date(time * 1000) < new Date()) return await bot.sendContainer(interaction, 'error', 'Cannot schedule a training in the past.');
+	if (time <= unixNow()) return await bot.sendContainer(interaction, 'error', 'Cannot schedule a training in the past.');
 
 	const minDate = new Date((time - 3600) * 1000);
 	const maxDate = new Date((time + 3600) * 1000);
