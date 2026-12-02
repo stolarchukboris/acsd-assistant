@@ -17,6 +17,11 @@ export const data = new SlashCommandSubcommandBuilder()
 		.setDescription('The reason for this training to be cancelled.')
 		.setMaxLength(1024)
 		.setRequired(true)
+	)
+	.addBooleanOption(o => o
+		.setName('with_ping')
+		.setDescription('Whether to ping the training anns role for this annoucement.')
+		.setRequired(true)
 	);
 
 export const highRank = true;
@@ -34,7 +39,7 @@ export async function execute(interaction: ChatInputCommandInteraction<'cached'>
 		allowedMentions: { parse: ['roles'] },
 		sections: [{
 			title: `${training.host_roblox_username}'s scheduled training has been cancelled.`,
-			description: `<@&${role}>\nThe training session is cancelled. Sorry for the inconvenience!`,
+			description: `${interaction.options.getBoolean('with_ping', true) ? `<@&${role}>\n` : ''}The training session is cancelled. Sorry for the inconvenience!`,
 			thumbnailUrl: bot.logos.cross,
 			fields: [{ name: 'Reason:', value: reason }]
 		}]
